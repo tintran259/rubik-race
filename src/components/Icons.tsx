@@ -28,6 +28,18 @@ export const CloseIcon = () => (
     <path d="M18 6L6 18M6 6l12 12" />
   </Svg>
 );
+export const SoundOnIcon = () => (
+  <Svg>
+    <path d="M11 5L6 9H3v6h3l5 4V5z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </Svg>
+);
+export const SoundOffIcon = () => (
+  <Svg>
+    <path d="M11 5L6 9H3v6h3l5 4V5z" />
+    <path d="M16 9l5 6M21 9l-5 6" />
+  </Svg>
+);
 export const CopyIcon = () => (
   <Svg size={16}>
     <rect x="9" y="9" width="11" height="11" rx="2" />

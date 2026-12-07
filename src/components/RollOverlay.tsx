@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { COLOR_COUNT } from '../../shared/game.ts';
 import { COLORS } from '../colors.ts';
+import { sfx } from '../sound.ts';
 
 const LOCK_START_MS = 1100;
 const LOCK_STEP_MS = 160;
@@ -18,11 +19,26 @@ export function RollOverlay({ pattern, label }: { pattern: number[]; label: stri
   const [go, setGo] = useState(false);
 
   useEffect(() => {
-    const tick = setInterval(() => setCells(randomColors(pattern.length)), 90);
-    const timers = pattern.map((_, i) => setTimeout(() => setLocked(i + 1), LOCK_START_MS + i * LOCK_STEP_MS));
+    let ticks = 0;
+    const tick = setInterval(() => {
+      setCells(randomColors(pattern.length));
+      // Dice knocking in the tray, a little irregular so it sounds like a real shake.
+      if (ticks++ % 2 === 0 || Math.random() < 0.3) sfx.rattle();
+    }, 90);
+    const timers = pattern.map((_, i) =>
+      setTimeout(() => {
+        setLocked(i + 1);
+        sfx.lock(i);
+      }, LOCK_START_MS + i * LOCK_STEP_MS),
+    );
     const allLocked = LOCK_START_MS + (pattern.length - 1) * LOCK_STEP_MS;
     timers.push(setTimeout(() => clearInterval(tick), allLocked));
-    timers.push(setTimeout(() => setGo(true), allLocked + GO_DELAY_MS));
+    timers.push(
+      setTimeout(() => {
+        setGo(true);
+        sfx.go();
+      }, allLocked + GO_DELAY_MS),
+    );
     return () => {
       clearInterval(tick);
       timers.forEach((t) => clearTimeout(t));
