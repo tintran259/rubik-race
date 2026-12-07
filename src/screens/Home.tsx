@@ -51,7 +51,7 @@ export function Home(props: Props) {
           className="input"
           value={name}
           maxLength={16}
-          placeholder="VD: Minh_Speed"
+          placeholder="Nhập tên của bạn"
           autoComplete="nickname"
           onChange={(e) => onNameChange(e.target.value)}
         />

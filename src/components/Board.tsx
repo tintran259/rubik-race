@@ -130,6 +130,7 @@ export function MiniBoard({ board }: { board: number[] }) {
           }}
         />
       ))}
+      <div className="mini-frame" />
     </div>
   );
 }

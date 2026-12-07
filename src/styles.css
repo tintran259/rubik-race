@@ -155,6 +155,12 @@ button:disabled { cursor: default; }
 .opp-name { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; min-width: 0; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
 .mini-board { position: relative; width: calc(5 * var(--mini) + 4px); height: calc(5 * var(--mini) + 4px); }
+/* Same yellow 3×3 centre frame as the big board, scaled down. */
+.mini-frame {
+  position: absolute; pointer-events: none; border: 2px solid var(--accent); border-radius: 4px;
+  left: calc(var(--mini) + 1px - 3px); top: calc(var(--mini) + 1px - 3px);
+  width: calc(3 * var(--mini) + 2px + 6px); height: calc(3 * var(--mini) + 2px + 6px);
+}
 .mini-tile { position: absolute; left: 0; top: 0; width: var(--mini); height: var(--mini); border-radius: 2px; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 
 .pattern-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-shrink: 0; }
