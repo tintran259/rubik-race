@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { PENALTY_MS, formatTime } from '../shared/game.ts';
 import { SEO } from '../shared/seo.ts';
 import type { ControlMode } from './components/Board.tsx';
-import { useNow } from './hooks/useNow.ts';
 import { useOnline, type OnlineGame } from './hooks/useOnline.ts';
 import { usePractice } from './hooks/usePractice.ts';
 import { GameScreen } from './screens/GameScreen.tsx';
@@ -15,11 +14,17 @@ const CONTROL_KEY = 'tile-rush:control';
 const savedControl = (): ControlMode => (localStorage.getItem(CONTROL_KEY) === 'tap' ? 'tap' : 'swipe');
 const initialCode = new URLSearchParams(location.search).get('room') ?? '';
 
-/** Card shown over the board after DONE in an online round. */
-function OnlineOverlay({ game, meId, oppName }: { game: OnlineGame; meId: string; oppName: string }) {
-  const now = useNow(game.phase === 'roundEnd' ? 250 : null);
-  const [endAt] = useState(() => Date.now() + (game.roundEnd?.nextInMs ?? 0));
+interface OnlineOverlayProps {
+  game: OnlineGame;
+  meId: string;
+  oppName: string;
+  meReady: boolean;
+  oppReady: boolean;
+  onNextRound: () => void;
+}
 
+/** Card shown over the board after DONE in an online round. */
+function OnlineOverlay({ game, meId, oppName, meReady, oppReady, onNextRound }: OnlineOverlayProps) {
   if (game.phase === 'finished') {
     return (
       <div className="overlay">
@@ -46,7 +51,7 @@ function OnlineOverlay({ game, meId, oppName }: { game: OnlineGame; meId: string
       </>
     );
   };
-  const left = Math.max(0, Math.ceil((endAt - now) / 1000));
+  const next = game.round + 1;
 
   return (
     <div className="overlay">
@@ -62,7 +67,24 @@ function OnlineOverlay({ game, meId, oppName }: { game: OnlineGame; meId: string
             <b>{line(oppId)}</b>
           </div>
         </div>
-        <p className="muted">{r.matchOver ? 'Đang tổng kết trận…' : `Ván tiếp theo sau ${left}s…`}</p>
+        {r.matchOver ? (
+          <p className="muted">Đang tổng kết trận…</p>
+        ) : (
+          <>
+            <button className="btn btn-primary full" disabled={meReady} onClick={onNextRound}>
+              {meReady ? `Đã sẵn sàng ván ${next}` : `Bắt đầu ván ${next}`}
+            </button>
+            <p className="muted small" aria-live="polite">
+              {oppReady ? (
+                <span className="status-ready">{oppName} đã sẵn sàng</span>
+              ) : meReady ? (
+                `Đang chờ ${oppName} bấm bắt đầu…`
+              ) : (
+                `Ván ${next} bắt đầu khi cả hai cùng bấm`
+              )}
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -124,7 +146,7 @@ export function App() {
                   {g.moves} nước · {g.wrong} lần XONG sai
                 </p>
                 <button className="btn btn-primary full" onClick={practice.start}>
-                  Ván mới
+                  Bắt đầu ván {g.round + 1}
                 </button>
                 <button className="btn btn-secondary full" onClick={practice.stop}>
                   Về trang chủ
@@ -164,7 +186,16 @@ export function App() {
           subtitle={`Bạn ${me?.wins ?? 0} – ${opp?.wins ?? 0} ${oppName}`}
           {...controls}
           opponent={{ name: oppName, board: game.opp.board, finishedTime: game.opp.finishedTime }}
-          overlay={<OnlineOverlay key={`${game.round}-${game.phase}`} game={game} meId={meId} oppName={oppName} />}
+          overlay={
+            <OnlineOverlay
+              game={game}
+              meId={meId}
+              oppName={oppName}
+              meReady={room.phase === 'roundEnd' && !!me?.ready}
+              oppReady={room.phase === 'roundEnd' && !!opp?.ready}
+              onNextRound={online.nextRound}
+            />
+          }
           onMove={online.move}
           onDone={online.done}
           onLeave={online.leave}

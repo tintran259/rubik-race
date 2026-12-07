@@ -164,6 +164,7 @@ export function useOnline() {
     done,
     rematch,
     setReady: (ready: boolean) => socket.emit('player:ready', { ready }),
+    nextRound: () => socket.emit('round:next'),
     setBestOf: (bestOf: BestOf) => socket.emit('room:settings', { bestOf }),
   };
 }

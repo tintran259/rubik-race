@@ -113,13 +113,37 @@ check(end.matchOver, 'BO1 match is over after one round');
 const matchEnd = await wait<MatchEnd>(a, 'match:end');
 check(matchEnd.winnerId === b.id && matchEnd.rounds.length === 1, 'match result is sent');
 
-// Rematch, start again, then a player leaves mid-round
+// Rematch as BO3: after round 1, round 2 waits until both players tap "Bắt đầu ván 2"
 a.emit('match:rematch');
+await sleep(100);
+a.emit('room:settings', { bestOf: 3 });
 await sleep(100);
 const restart = wait<RoundStart>(a, 'round:start');
 a.emit('player:ready', { ready: true });
 b.emit('player:ready', { ready: true });
-await restart;
+const r1 = await restart;
+await wait(a, 'round:go');
+for (const p of room.players) p.board = solvedFor(r1.pattern);
+const r1End = wait<RoundEnd>(a, 'round:end', 10000);
+a.emit('game:done');
+b.emit('game:done');
+const e1 = await r1End;
+check(!e1.matchOver && e1.nextInMs === 0, 'BO3 round 1 ends without deciding the match');
+
+/** True if `event` does not arrive within `ms`. */
+const silent = (c: Client, event: keyof ServerToClientEvents, ms: number) =>
+  wait(c, event, ms).then(
+    () => false,
+    () => true,
+  );
+check(await silent(a, 'round:start', 1500), 'round 2 does not start by itself');
+a.emit('round:next');
+check(await silent(a, 'round:start', 800), 'round 2 waits while only one player is ready');
+const r2 = wait<RoundStart>(a, 'round:start');
+b.emit('round:next');
+check((await r2).round === 2, 'round 2 starts once both players tap start');
+
+// A player leaves mid-round
 const leftEnd = wait<MatchEnd>(a, 'match:end');
 b.disconnect();
 const le = await leftEnd;

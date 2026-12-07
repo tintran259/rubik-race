@@ -13,8 +13,6 @@ import type {
 type IO = Server<ClientToServerEvents, ServerToClientEvents>;
 type Sock = Socket<ClientToServerEvents, ServerToClientEvents>;
 
-/** Pause between rounds, so both players can see who won. */
-const BREAK_MS = 4000;
 /** Pause after the deciding round, before the result screen. */
 const SUMMARY_MS = 2500;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -51,6 +49,8 @@ export class Room {
   private pattern: number[] = [];
   private startedAt = 0;
   private rounds: RoundResult[] = [];
+  /** Set when the last round decided the match: no next round, the result screen follows. */
+  private matchDecided = false;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private checkTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -181,7 +181,17 @@ export class Room {
     this.nextRound();
   }
 
+  /** Between rounds, a player taps "Bắt đầu ván n+1". The round starts once both have. */
+  readyNext(id: string) {
+    const p = this.find(id);
+    if (!p || this.phase !== 'roundEnd' || this.matchDecided) return;
+    p.ready = true;
+    this.broadcast();
+    if (this.isFull && this.players.every((pl) => pl.ready)) this.nextRound();
+  }
+
   private nextRound() {
+    this.matchDecided = false;
     this.round++;
     this.pattern = randomPattern();
     const board = shuffleBoard(this.pattern);
@@ -275,14 +285,12 @@ export class Room {
       p.totalWrong += p.wrong;
     }
     const matchOver = !!winner && winner.wins >= Math.ceil(this.bestOf / 2);
-    const nextInMs = matchOver ? SUMMARY_MS : BREAK_MS;
+    this.matchDecided = matchOver;
     this.phase = 'roundEnd';
-    this.io.to(this.code).emit('round:end', { ...result, matchOver, nextInMs });
+    for (const p of this.players) p.ready = false;
+    this.io.to(this.code).emit('round:end', { ...result, matchOver, nextInMs: matchOver ? SUMMARY_MS : 0 });
     this.broadcast();
-    this.later(nextInMs, () => {
-      if (matchOver && winner) this.endMatch(winner.id, 'won');
-      else this.nextRound();
-    });
+    if (matchOver && winner) this.later(SUMMARY_MS, () => this.endMatch(winner.id, 'won'));
   }
 
   private endMatch(winnerId: string | null, reason: MatchEnd['reason']) {
@@ -398,6 +406,7 @@ export class RoomManager {
     socket.on('player:ready', (p) => roomOf()?.setReady(socket.id, p?.ready));
     socket.on('game:move', (p) => roomOf()?.move(socket.id, p?.pos));
     socket.on('game:done', () => roomOf()?.done(socket.id));
+    socket.on('round:next', () => roomOf()?.readyNext(socket.id));
     socket.on('match:rematch', () => roomOf()?.rematch());
     socket.on('disconnect', () => this.leave(socket));
   }

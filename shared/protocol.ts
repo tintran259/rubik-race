@@ -6,6 +6,7 @@ export type BestOf = 1 | 3 | 5;
 export interface PublicPlayer {
   id: string;
   name: string;
+  /** In the lobby: ready to start the match. Between rounds: ready for the next round. */
   ready: boolean;
   wins: number;
   isHost: boolean;
@@ -38,7 +39,9 @@ export interface RoundResult {
 }
 
 export interface RoundEnd extends RoundResult {
+  /** The match is decided: the result screen follows after `nextInMs`. */
   matchOver: boolean;
+  /** Time until the result screen when `matchOver`; 0 otherwise (the players start the next round). */
   nextInMs: number;
 }
 
@@ -61,6 +64,8 @@ export interface ClientToServerEvents {
   'player:ready': (p: { ready: boolean }) => void;
   'game:move': (p: { pos: number }) => void;
   'game:done': () => void;
+  /** After a round: this player is ready for the next one. It starts when both are. */
+  'round:next': () => void;
   'match:rematch': () => void;
 }
 
