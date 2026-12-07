@@ -21,6 +21,7 @@ Mở http://localhost:5173. Muốn thử chơi 2 người, mở thêm một tab 
 | `npm run dev` | Server game (cổng 3001) và client Vite (cổng 5173), tự tải lại khi sửa code |
 | `npm test` | Chạy 2 người chơi giả để kiểm tra server: vào phòng, nước đi, phạt, thắng thua, rời trận |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm run icons` | Vẽ lại logo, favicon, icon app và ảnh xem trước khi chia sẻ link (`public/`) sau khi đổi thiết kế logo |
 | `npm run build` rồi `npm start` | Bản chạy thật: một server ở cổng 3001 (hoặc biến `PORT`) phục vụ cả trang và realtime |
 
 ## Deploy lên Render (miễn phí)
@@ -32,6 +33,13 @@ File `render.yaml` đã cấu hình sẵn: build bằng `npm install --include=d
 3. Chờ build xong, mở link dạng `https://tile-rush-xxxx.onrender.com`.
 
 Gói free sẽ ngủ sau khoảng 15 phút không có ai truy cập. Lần mở đầu tiên sau đó mất khoảng 30–60 giây để server thức dậy.
+
+## SEO và chia sẻ link
+
+Server tự điền domain thật vào các thẻ SEO (canonical, Open Graph, JSON-LD), `robots.txt` và `sitemap.xml`,
+nên không cần cấu hình gì khi đổi domain. Nếu muốn cố định một domain riêng, đặt biến môi trường
+`SITE_URL=https://ten-mien-cua-ban.com`.
+Link mời dạng `/?room=K7Q2` có tiêu đề xem trước riêng: "Vào phòng K7Q2 chơi Tile Rush với mình!".
 
 ## Cấu trúc
 

@@ -1,0 +1,20 @@
+{
+  "name": "Tile Rush – Game trượt ô đối kháng",
+  "short_name": "Tile Rush",
+  "description": "Trượt ô, khớp mẫu 3×3 nhanh hơn đối thủ. Đối kháng realtime 2 người ngay trên điện thoại.",
+  "lang": "vi",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1320",
+  "theme_color": "#0E1320",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PENALTY_MS, formatTime } from '../shared/game.ts';
+import { SEO } from '../shared/seo.ts';
 import type { ControlMode } from './components/Board.tsx';
 import { useNow } from './hooks/useNow.ts';
 import { useOnline, type OnlineGame } from './hooks/useOnline.ts';
@@ -88,6 +89,20 @@ export function App() {
   useEffect(() => {
     if (online.room && location.search) history.replaceState(null, '', location.pathname);
   }, [online.room]);
+
+  // A tab title per screen, so the tab (and history) says where the player is.
+  const pageTitle = practice.game
+    ? `Luyện tập · Tile Rush`
+    : !online.room
+      ? SEO.title
+      : online.matchEnd
+        ? 'Kết quả trận · Tile Rush'
+        : online.game && online.room.phase !== 'lobby'
+          ? `Ván ${online.game.round} · Tile Rush`
+          : `Phòng ${online.room.code} · Tile Rush`;
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   if (practice.game) {
     const g = practice.game;

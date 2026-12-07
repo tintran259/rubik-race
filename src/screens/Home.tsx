@@ -4,9 +4,6 @@ import type { ControlMode } from '../components/Board.tsx';
 import { ControlToggle } from '../components/ControlToggle.tsx';
 import { ClockIcon, HelpIcon } from '../components/Icons.tsx';
 
-const LOGO = [0, 2, 4, 5, 1, 3, 3, 4, 0];
-const LOGO_HEX = ['#E5484D', '#F76B15', '#FFD60A', '#30A46C', '#3E63DD', '#F1F3F5'];
-
 interface Props {
   name: string;
   onNameChange: (name: string) => void;
@@ -42,11 +39,7 @@ export function Home(props: Props) {
   return (
     <main className="screen home">
       <div className="logo-block">
-        <div className="logo-grid" aria-hidden="true">
-          {LOGO.map((c, i) => (
-            <div key={i} style={{ background: LOGO_HEX[c] }} />
-          ))}
-        </div>
+        <img className="logo-img" src="/favicon.svg" width="108" height="108" alt="" />
         <h1 className="wordmark">TILE RUSH</h1>
         <p className="muted tagline">Trượt ô, khớp mẫu, nhanh hơn đối thủ.</p>
       </div>
