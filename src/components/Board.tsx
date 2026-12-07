@@ -126,7 +126,7 @@ export function MiniBoard({ board }: { board: number[] }) {
           className="mini-tile"
           style={{
             background: tileColor(id).hex,
-            transform: `translate(${(pos % SIZE) * 13}px, ${Math.floor(pos / SIZE) * 13}px)`,
+            transform: `translate(calc(${pos % SIZE} * (var(--mini) + 1px)), calc(${Math.floor(pos / SIZE)} * (var(--mini) + 1px)))`,
           }}
         />
       ))}
@@ -134,9 +134,10 @@ export function MiniBoard({ board }: { board: number[] }) {
   );
 }
 
-export function PatternGrid({ pattern, size = 84 }: { pattern: number[]; size?: number }) {
+/** The 3×3 pattern. Its width comes from CSS unless `size` is given. */
+export function PatternGrid({ pattern, size }: { pattern: number[]; size?: number }) {
   return (
-    <div className="pattern-grid" style={{ width: size }} role="img" aria-label="Mẫu 3×3 cần xếp">
+    <div className="pattern-grid" style={size ? { width: size } : undefined} role="img" aria-label="Mẫu 3×3 cần xếp">
       {pattern.map((color, i) => (
         <div key={i} className="pattern-cell" style={{ background: tileColor(color * 4).hex }} />
       ))}

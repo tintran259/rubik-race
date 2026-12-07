@@ -34,6 +34,20 @@ File `render.yaml` đã cấu hình sẵn: build bằng `npm install --include=d
 
 Gói free sẽ ngủ sau khoảng 15 phút không có ai truy cập. Lần mở đầu tiên sau đó mất khoảng 30–60 giây để server thức dậy.
 
+### Giữ server không ngủ (cron-job.org)
+
+Server có endpoint `/healthz` rất nhẹ. Một lịch gọi endpoint này mỗi 10 phút là đủ để server không bao giờ ngủ.
+
+1. Đăng ký miễn phí tại [cron-job.org](https://console.cron-job.org/signup).
+2. Chọn **Cronjobs → Create cronjob** và điền:
+   - **Title:** `Tile Rush keep awake`
+   - **URL:** `https://<tên-service>.onrender.com/healthz`
+   - **Execution schedule:** Every 10 minutes
+3. Bấm **Test run**. Kết quả `200 OK` với nội dung `{"ok":true,...}` là được. Nếu server đang ngủ, lần đầu có thể báo timeout, nhưng lần gọi đó vẫn đánh thức server.
+4. Bấm **Create** để lưu.
+
+Gói free của Render có 750 giờ chạy mỗi tháng, đủ cho một server chạy liên tục.
+
 ## SEO và chia sẻ link
 
 Server tự điền domain thật vào các thẻ SEO (canonical, Open Graph, JSON-LD), `robots.txt` và `sitemap.xml`,

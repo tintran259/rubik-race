@@ -87,6 +87,8 @@ export function useOnline() {
     socket.on('player:finished', onFinished);
     socket.on('round:end', onRoundEnd);
     socket.on('match:end', onMatchEnd);
+    // The socket may have connected before these listeners existed: read the state now.
+    setConnected(socket.connected);
     return () => {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);

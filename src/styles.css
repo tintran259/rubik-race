@@ -146,23 +146,29 @@ button:disabled { cursor: default; }
 .hud { display: flex; align-items: stretch; gap: 10px; }
 .hud-pattern { padding: 8px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
 .hud-pattern .eyebrow { font-size: 11px; letter-spacing: 1.2px; }
-.hud-time { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.hud-time { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; text-align: center; }
 .timer { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.opp-card { width: 82px; flex-shrink: 0; padding: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+/* On tall phones the header grows a little (pattern and opponent board), so the space is not left empty. */
+.game { --pattern: clamp(84px, calc(100dvh - 640px), 120px); --mini: clamp(12px, calc((100dvh - 640px) / 12), 17px); }
+.hud-pattern .pattern-grid { width: var(--pattern); }
+.opp-card { width: calc(5 * var(--mini) + 4px + 18px); flex-shrink: 0; padding: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
 .opp-name { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; min-width: 0; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
-.mini-board { position: relative; width: 64px; height: 64px; }
-.mini-tile { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 2px; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.mini-board { position: relative; width: calc(5 * var(--mini) + 4px); height: calc(5 * var(--mini) + 4px); }
+.mini-tile { position: absolute; left: 0; top: 0; width: var(--mini); height: var(--mini); border-radius: 2px; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 
 .pattern-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-shrink: 0; }
 .pattern-cell { aspect-ratio: 1; border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25); }
 
 /* The board takes the full width of the phone, as long as the header and DONE still fit. */
-.board-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 0; }
+/* Spare height is split evenly: header → HUD, HUD → board and board → DONE get the same gap. */
+.game > .hud { margin-top: auto; }
+.board-stage { flex: 0 1 auto; min-height: 0; margin: auto 0; display: flex; align-items: center; justify-content: center; }
 .board-wrap { position: relative; }
 .board {
   --gap: 6px;
-  --size: clamp(260px, min(calc(100vw - 24px), calc(100dvh - 300px)), 460px);
+  /* 300px = header, HUD at its smallest, DONE and gaps; a taller pattern takes its extra height off too. */
+  --size: clamp(260px, min(calc(100vw - 24px), calc(100dvh - 300px - (var(--pattern) - 84px))), 460px);
   --cell: calc((var(--size) - 16px - 4 * var(--gap)) / 5);
   --step: calc(var(--cell) + var(--gap));
   width: var(--size); padding: 8px; border-radius: 20px; background: var(--surface);
@@ -202,6 +208,8 @@ button:disabled { cursor: default; }
 .vs-rows { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .vs-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--bg); }
 
+/* Fully opaque: the real pattern and board behind must not show before the dice settle. */
+.roll-overlay { background: var(--bg); }
 .roll-heading { height: 72px; display: flex; align-items: center; justify-content: center; text-align: center; }
 .roll-title { font-family: var(--display); font-size: 28px; font-weight: 700; margin-top: 6px; }
 .go-text { font-family: var(--display); font-size: 52px; font-weight: 700; color: var(--accent); letter-spacing: 2px; animation: pop .45s ease-out; }

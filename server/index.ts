@@ -56,6 +56,12 @@ const http = createServer(async (req, res) => {
   const path = decodeURIComponent(url.pathname);
   const site = siteUrlOf(req);
 
+  // Cheap liveness probe: used by Render's health check and the keep-awake cron job (cron-job.org).
+  if (path === '/healthz') {
+    const body = JSON.stringify({ ok: true, uptime: Math.round(process.uptime()) });
+    send(res, 200, 'application/json; charset=utf-8', body, 'no-store');
+    return;
+  }
   if (path === '/robots.txt') {
     send(res, 200, MIME['.txt'], `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`, 'public, max-age=86400');
     return;
